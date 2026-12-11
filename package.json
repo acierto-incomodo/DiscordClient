@@ -1,0 +1,13 @@
+{
+  "name": "mi-discord",
+  "version": "1.0.0",
+  "description": "Discord en Electron con Vencord incluido",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "actualizar-vencord": "node scripts/actualizar-vencord.js"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0"
+  }
+}

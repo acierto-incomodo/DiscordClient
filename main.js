@@ -3,8 +3,16 @@ const { autoUpdater } = require('electron-updater');
 const path = require('path');
 const fs = require('fs');
 
-// Repositorio de GitHub donde publicas las versiones (se cambia en package.json -> build.publish)
-const { owner, repo } = require('./package.json').build.publish;
+// Repositorio de GitHub donde publicas las versiones.
+// OJO: electron-builder quita "build" del package.json al empaquetar, así que no se puede
+// leer de ahí. Se lee de app-update.yml, que él mismo crea a partir de build.publish.
+function datosRepo() {
+  const txt = fs.readFileSync(path.join(process.resourcesPath, 'app-update.yml'), 'utf8');
+  return {
+    owner: txt.match(/^owner:\s*(\S+)/m)[1],
+    repo: txt.match(/^repo:\s*(\S+)/m)[1],
+  };
+}
 
 const PARTITION = 'persist:discord'; // así se guarda la sesión de Discord
 
@@ -163,6 +171,7 @@ function esMayor(a, b) {
 }
 
 async function buscarVersionNueva() {
+  const { owner, repo } = datosRepo();
   const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/releases/latest`, {
     headers: { 'User-Agent': 'mi-discord' },
     signal: AbortSignal.timeout(8000),
@@ -231,8 +240,7 @@ app.whenReady().then(() => {
   ses.setUserAgent(
     ses.getUserAgent()
       .replace(/\s?Electron\/\S+/, '')
-      .replace(/\s?Mi Discord\/\S+/, '')
-      .replace(/\s?mi-discord\/\S+/, '')
+      .replace(new RegExp('\\s?' + app.getName() + '/\\S+'), '')
   );
 
   // Quitar el CSP de Discord para que Vencord pueda funcionar

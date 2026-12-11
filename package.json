@@ -1,6 +1,6 @@
 {
   "name": "discordclient",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Discord en Electron con Vencord incluido",
   "homepage": "https://github.com/acierto-incomodo/discordclient",
   "author": "StormGamesStudios <meliodas.aitor@gmail.com>",
@@ -13,6 +13,7 @@
     "publicar": "electron-builder --publish always"
   },
   "dependencies": {
+    "electron-log": "^5.4.4",
     "electron-updater": "^6.8.11"
   },
   "devDependencies": {

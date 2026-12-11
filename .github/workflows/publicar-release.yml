@@ -91,5 +91,5 @@ jobs:
       - name: Crear el release (si no existe) y subir los archivos
         run: |
           ls -la dist
-          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Mi Discord $TAG" --generate-notes --verify-tag
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "DiscordClient $TAG" --generate-notes --verify-tag
           gh release upload "$TAG" dist/* --clobber

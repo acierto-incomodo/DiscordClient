@@ -1,0 +1,31 @@
+name: Crear tag
+
+# Cada vez que subes algo a main, mira la versión de package.json
+# y crea el tag (por ejemplo v1.0.0) si todavía no existe.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Crear el tag si no existe
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          TAG="v$VERSION"
+
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null 2>&1; then
+            echo "El tag $TAG ya existe. No hago nada."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git tag -a "$TAG" -m "Versión $VERSION"
+            git push origin "$TAG"
+            echo "Tag $TAG creado."
+          fi

@@ -1,0 +1,95 @@
+name: Publicar release
+
+# Se ejecuta SOLO a mano (Actions -> Publicar release -> Run workflow).
+# Coge el último tag. Si su release no existe o está sin archivos,
+# compila Windows y Linux y sube todo al release. Si ya tiene archivos, no hace nada.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  preparar:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.buscar.outputs.tag }}
+      construir: ${{ steps.buscar.outputs.construir }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - id: buscar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG=$(git tag -l 'v*' --sort=-v:refname | head -n 1)
+          if [ -z "$TAG" ]; then
+            echo "::error::No hay ningún tag. Sube algo a main para que el workflow 'Crear tag' lo cree."
+            exit 1
+          fi
+          echo "Último tag: $TAG"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+          ARCHIVOS=$(gh release view "$TAG" --json assets --jq '.assets | length' 2>/dev/null || echo 0)
+          if [ "$ARCHIVOS" -gt 0 ]; then
+            echo "construir=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::El release $TAG ya tiene $ARCHIVOS archivos. No hago nada."
+          else
+            echo "construir=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  compilar:
+    needs: preparar
+    if: ${{ needs.preparar.outputs.construir == 'true' }}
+    strategy:
+      fail-fast: true
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.preparar.outputs.tag }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - run: npm install
+
+      - run: npx electron-builder --publish never
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: compilado-${{ matrix.os }}
+          path: |
+            dist/*.exe
+            dist/*.zip
+            dist/*.AppImage
+            dist/*.deb
+            dist/*.blockmap
+            dist/latest*.yml
+          if-no-files-found: error
+          retention-days: 1
+
+  subir:
+    needs: [preparar, compilar]
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ needs.preparar.outputs.tag }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: compilado-*
+          merge-multiple: true
+          path: dist
+
+      - name: Crear el release (si no existe) y subir los archivos
+        run: |
+          ls -la dist
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Mi Discord $TAG" --generate-notes --verify-tag
+          gh release upload "$TAG" dist/* --clobber

@@ -1,13 +1,83 @@
 {
-  "name": "mi-discord",
+  "name": "discordclient",
   "version": "1.0.0",
   "description": "Discord en Electron con Vencord incluido",
+  "homepage": "https://github.com/acierto-incomodo/mi-discord",
+  "author": "StormGamesStudios <meliodas.aitor@gmail.com>",
+  "license": "MIT",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "actualizar-vencord": "node scripts/actualizar-vencord.js"
+    "actualizar-vencord": "node scripts/actualizar-vencord.js",
+    "dist": "electron-builder",
+    "publicar": "electron-builder --publish always"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
   },
   "devDependencies": {
-    "electron": "^45.7.0"
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.stormgamesstudios.discordclient",
+    "productName": "DiscordClient",
+    "artifactName": "${name}-${version}-${os}.${ext}",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "splash.html",
+      "vencord/**/*"
+    ],
+    "publish": {
+      "provider": "github",
+      "owner": "acierto-incomodo",
+      "repo": "discordclient"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "category": "Network"
+    }
+  },
+  "allowScripts": {
+    "electron-winstaller@5.4.0": true
   }
 }

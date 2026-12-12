@@ -28,4 +28,5 @@ Para actualizarlo: `npm run actualizar-vencord`.
 - .zip (Windows y Linux): no se pueden actualizar solos; la app avisa y abre la página de descarga.
 
 ## Icono
-Pon `build/icon.png` (512x512) y `build/icon.ico` para cambiar el icono de Electron.
+La ventana y el instalador Linux usan `assets/discord.png`; Windows usa `assets/discord.ico`.
+Ambos se generan a partir de `assets/discord.webp` y deben actualizarse si cambia.

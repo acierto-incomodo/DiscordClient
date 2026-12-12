@@ -81,6 +81,7 @@ function crearVentana() {
     height: 800,
     show: false, // se muestra cuando Discord ya pintó algo
     autoHideMenuBar: true,
+    icon: path.join(__dirname, 'assets', 'discord.png'),
     webPreferences: {
       partition: PARTITION,
       preload: path.join(__dirname, 'preload.js'),
